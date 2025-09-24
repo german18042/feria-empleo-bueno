@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0b1220; /* azul oscuro */
+  --foreground: #0b5ff0; /* texto claro sobre azul */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Forzamos fondo azul oscuro en ambos esquemas */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #2a3f69;
+    --foreground: #085cee;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Estilos adicionales para la aplicación */
+.container {
+  max-width: 1200px;
+}
