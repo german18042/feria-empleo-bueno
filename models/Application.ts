@@ -12,8 +12,9 @@ export interface IApplication extends Document {
   cedula: string;
   email: string;
   telefono: string;
-  fotoCedula: string;
-  curriculum: string;
+  fotoCedula: string; // URL de Cloudinary
+  fotoCarnet: string; // URL de Cloudinary
+  curriculum: string; // URL de Cloudinary
   respuestas: IRespuesta[];
   fechaAplicacion: Date;
   estado: 'pendiente' | 'revisado' | 'rechazado' | 'aceptado';
@@ -63,6 +64,10 @@ const ApplicationSchema = new Schema<IApplication>({
     trim: true
   },
   fotoCedula: {
+    type: String,
+    required: true
+  },
+  fotoCarnet: {
     type: String,
     required: true
   },

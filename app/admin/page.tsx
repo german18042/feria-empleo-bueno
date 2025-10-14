@@ -29,12 +29,38 @@ export default function AdminPage() {
     password: '',
     nombreEmpresa: '',
     descripcionEmpresa: '',
-    logoEmpresa: '' as string
+    logoEmpresa: '' // Base64
   });
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  // Subida de logo (base64)
+  const handleLogoUpload = async (file: File) => {
+    setUploadingLogo(true);
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result as string;
+        if (editEmpresaId) {
+          setEditData(prev => ({ ...prev, logoEmpresa: base64 }));
+        } else {
+          setFormData(prev => ({ ...prev, logoEmpresa: base64 }));
+        }
+        setUploadingLogo(false);
+      };
+      reader.onerror = () => {
+        setError('Error al leer el logo');
+        setUploadingLogo(false);
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      setError('Error al procesar el logo');
+      setUploadingLogo(false);
+    }
+  };
   const [error, setError] = useState('');
   const [editEmpresaId, setEditEmpresaId] = useState<string | null>(null);
-  const [editData, setEditData] = useState({ email: '', nombreEmpresa: '', descripcionEmpresa: '', password: '', activa: true as boolean, logoEmpresa: '' as string });
+  const [editData, setEditData] = useState({ email: '', nombreEmpresa: '', descripcionEmpresa: '', password: '', activa: true as boolean, logoEmpresa: '' as string }); // Base64
   const router = useRouter();
 
   useEffect(() => {
@@ -102,7 +128,7 @@ export default function AdminPage() {
       const data = await response.json();
 
       if (response.ok) {
-        setFormData({ email: '', password: '', nombreEmpresa: '', descripcionEmpresa: '' });
+        setFormData({ email: '', password: '', nombreEmpresa: '', descripcionEmpresa: '', logoEmpresa: '' });
         setShowForm(false);
         loadEmpresas();
       } else {

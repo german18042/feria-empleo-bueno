@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://feria:q6RIpdX9dcwElsMV@cluster0.d637pur.mongodb.net/feria-empleo?retryWrites=true&w=majority';
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://root:NQ9vaoWpiMm1lFlA@cluster0.m4fyvrj.mongodb.net/feria-empleo?retryWrites=true&w=majority';
 
 console.log('🔗 MongoDB URI configurado:', MONGODB_URI);
 

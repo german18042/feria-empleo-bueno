@@ -34,11 +34,16 @@ export default function EmpresaPage() {
   const [aplicaciones, setAplicaciones] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{ 
+    titulo: string; 
+    descripcion: string; 
+    fechaExpiracion: string; 
+    preguntas: { pregunta: string; tipo: 'texto' | 'multiple' | 'si_no'; requerida: boolean; opciones: string[] }[] 
+  }>({
     titulo: '',
     descripcion: '',
     fechaExpiracion: '',
-    preguntas: [{ pregunta: '', tipo: 'texto' as const, requerida: true, opciones: [] }]
+    preguntas: [{ pregunta: '', tipo: 'texto', requerida: true, opciones: [] }]
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -153,7 +158,7 @@ export default function EmpresaPage() {
       descripcion: entrevista.descripcion,
       fechaExpiracion: entrevista.fechaExpiracion ? 
         new Date(entrevista.fechaExpiracion).toISOString().split('T')[0] : '',
-      preguntas: entrevista.preguntas.map(p => ({
+      preguntas: entrevista.preguntas.map((p) => ({
         pregunta: p.pregunta,
         tipo: p.tipo,
         requerida: p.requerida,

@@ -43,6 +43,7 @@ export default function ApplyPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [alreadyApplied, setAlreadyApplied] = useState(false);
   
   const [formData, setFormData] = useState({
     nombre: '',
@@ -50,17 +51,35 @@ export default function ApplyPage() {
     cedula: '',
     email: '',
     telefono: '',
-    fotoCedula: '',
-    curriculum: ''
+    fotoCedula: '', // Base64
+    fotoCarnet: '', // Base64
+    curriculum: '' // Base64
   });
 
   const [respuestas, setRespuestas] = useState<{[key: string]: string}>({});
   const [uploadingCedula, setUploadingCedula] = useState(false);
   const [uploadingCV, setUploadingCV] = useState(false);
+  const [uploadingCarnet, setUploadingCarnet] = useState(false);
   
 
   useEffect(() => {
     loadEntrevista();
+  }, [entrevistaId]);
+
+  useEffect(() => {
+    const checkAlreadyApplied = async () => {
+      try {
+        if (!entrevistaId) return;
+        const response = await fetch(`/api/candidate/aplicar?entrevistaId=${entrevistaId}`);
+        if (response.ok) {
+          const data = await response.json();
+          setAlreadyApplied(!!data.alreadyApplied);
+        }
+      } catch (_) {
+        // ignorar
+      }
+    };
+    checkAlreadyApplied();
   }, [entrevistaId]);
 
   const loadEntrevista = async () => {
@@ -85,46 +104,81 @@ export default function ApplyPage() {
     }
   };
 
-  // Subida de imagen de cédula desde galería (base64)
-  const handleCedulaFromGallery = async (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = reader.result as string;
-      setFormData(prev => ({ ...prev, fotoCedula: base64 }));
-      setUploadingCedula(false);
-    };
-    reader.onerror = () => {
-      setError('Error al leer la imagen de la cédula');
-      setUploadingCedula(false);
-    };
+  // Subida de imagen de cédula (base64)
+  const handleCedulaUpload = async (file: File) => {
     setUploadingCedula(true);
-    reader.readAsDataURL(file);
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result as string;
+        setFormData(prev => ({ ...prev, fotoCedula: base64 }));
+        setUploadingCedula(false);
+      };
+      reader.onerror = () => {
+        setError('Error al leer la imagen de la cédula');
+        setUploadingCedula(false);
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      setError('Error al procesar la imagen de cédula');
+      setUploadingCedula(false);
+    }
   };
 
-  const handleFileUpload = async (file: File, tipo: 'curriculum') => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = reader.result as string;
-      setFormData(prev => ({ ...prev, curriculum: base64 }));
-      setUploadingCV(false);
-    };
-    reader.onerror = () => {
-      setError('Error al leer el archivo');
-      setUploadingCV(false);
-    };
-    
+  // Subida de foto tipo carnet (base64)
+  const handleCarnetUpload = async (file: File) => {
+    setUploadingCarnet(true);
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result as string;
+        setFormData(prev => ({ ...prev, fotoCarnet: base64 }));
+        setUploadingCarnet(false);
+      };
+      reader.onerror = () => {
+        setError('Error al leer la foto tipo carnet');
+        setUploadingCarnet(false);
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      setError('Error al procesar la foto tipo carnet');
+      setUploadingCarnet(false);
+    }
+  };
+
+  // Subida de currículum (base64)
+  const handleCurriculumUpload = async (file: File) => {
     setUploadingCV(true);
-    reader.readAsDataURL(file);
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result as string;
+        setFormData(prev => ({ ...prev, curriculum: base64 }));
+        setUploadingCV(false);
+      };
+      reader.onerror = () => {
+        setError('Error al leer el archivo');
+        setUploadingCV(false);
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      setError('Error al procesar el currículum');
+      setUploadingCV(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (alreadyApplied) {
+      setError('Ya has aplicado a esta entrevista con tu cuenta.');
+      return;
+    }
     setSubmitting(true);
     setError('');
 
     // Validar campos requeridos
     if (!formData.nombre || !formData.apellido || !formData.cedula || 
-        !formData.email || !formData.telefono || !formData.fotoCedula || !formData.curriculum) {
+        !formData.email || !formData.telefono || !formData.fotoCedula || !formData.fotoCarnet || !formData.curriculum) {
       setError('Todos los campos son requeridos');
       setSubmitting(false);
       return;
@@ -232,25 +286,63 @@ export default function ApplyPage() {
     );
   }
 
+  if (alreadyApplied) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full text-center">
+          <CardHeader>
+            <CardTitle className="text-2xl">Ya has aplicado</CardTitle>
+            <CardDescription>
+              Ya existe una aplicación enviada para esta entrevista con tu cuenta.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Link href="/candidate">
+                <Button className="w-full">Ver otras oportunidades</Button>
+              </Link>
+              <Link href="/">
+                <Button variant="outline" className="w-full">Volver al inicio</Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="flex items-center space-x-4 mb-8">
-          <Link href="/candidate">
-            <Button variant="outline" size="icon">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">
-              Aplicar a {entrevista.titulo}
-            </h1>
-            <div className="flex items-center space-x-2 text-gray-600">
-              <Building2 className="h-4 w-4" />
-              <span>{entrevista.empresaId.nombreEmpresa}</span>
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center space-x-4">
+            <Link href="/candidate">
+              <Button variant="outline" size="icon">
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">
+                Aplicar a {entrevista.titulo}
+              </h1>
+              <div className="flex items-center space-x-2 text-gray-600">
+                <Building2 className="h-4 w-4" />
+                <span>{entrevista.empresaId.nombreEmpresa}</span>
+              </div>
             </div>
           </div>
+          <Button
+            variant="outline"
+            onClick={async () => {
+              try {
+                await fetch('/api/auth/logout-candidate', { method: 'POST' });
+                router.push('/login');
+              } catch {}
+            }}
+          >
+            Cerrar sesión
+          </Button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
@@ -331,7 +423,7 @@ export default function ApplyPage() {
             <CardHeader>
               <CardTitle>Documentos Requeridos</CardTitle>
               <CardDescription>
-                Sube una foto de tu cédula de identidad y tu currículum en PDF
+                Sube tu foto de cédula, foto tipo carnet y tu currículum en PDF
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -369,7 +461,7 @@ export default function ApplyPage() {
                         capture="environment"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          if (file) handleCedulaFromGallery(file);
+                          if (file) handleCedulaUpload(file);
                         }}
                         className="hidden"
                         id="fotoCedula"
@@ -382,6 +474,60 @@ export default function ApplyPage() {
                       >
                         <Upload className="h-4 w-4 mr-2" />
                         {uploadingCedula ? 'Subiendo...' : 'Seleccionar/ Tomar Foto'}
+                      </Button>
+                      <p className="text-xs text-gray-500">Formato recomendado: JPG/PNG. La imagen se guarda cifrada en base64.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Foto tipo carnet */}
+              <div className="space-y-2">
+                <Label>Foto tipo carnet (rostro) *</Label>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                  {formData.fotoCarnet ? (
+                    <div className="space-y-2">
+                      <div className="max-w-sm mx-auto">
+                        <img 
+                          src={formData.fotoCarnet} 
+                          alt="Foto tipo carnet" 
+                          className="w-full h-auto rounded-lg border"
+                        />
+                      </div>
+                      <p className="text-green-600">✓ Foto tipo carnet subida</p>
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => setFormData({ ...formData, fotoCarnet: '' })}
+                      >
+                        Cambiar foto
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className="text-gray-600">
+                        Sube una foto reciente tipo carnet (rostro de frente, buena iluminación)
+                      </p>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="user"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleCarnetUpload(file);
+                        }}
+                        className="hidden"
+                        id="fotoCarnet"
+                        disabled={uploadingCarnet || submitting}
+                      />
+                      <Button
+                        type="button"
+                        disabled={uploadingCarnet || submitting}
+                        onClick={() => document.getElementById('fotoCarnet')?.click()}
+                      >
+                        <Upload className="h-4 w-4 mr-2" />
+                        {uploadingCarnet ? 'Subiendo...' : 'Seleccionar/ Tomar Foto'}
                       </Button>
                       <p className="text-xs text-gray-500">Formato recomendado: JPG/PNG. La imagen se guarda cifrada en base64.</p>
                     </div>
@@ -417,7 +563,7 @@ export default function ApplyPage() {
                         accept="application/pdf"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          if (file) handleFileUpload(file, 'curriculum');
+                          if (file) handleCurriculumUpload(file);
                         }}
                         className="hidden"
                         id="curriculum"

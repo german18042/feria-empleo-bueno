@@ -13,9 +13,10 @@ const verifyAdmin = (request: NextRequest) => {
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const user = verifyAdmin(request);
     if (!user) {
       return NextResponse.json(
@@ -30,7 +31,7 @@ export async function PUT(
 
     // Si se actualiza email, verificar unicidad
     if (email) {
-      const exists = await User.findOne({ email, _id: { $ne: params.id } });
+      const exists = await User.findOne({ email, _id: { $ne: id } });
       if (exists) {
         return NextResponse.json(
           { error: 'El email ya está en uso por otra empresa' },
@@ -48,7 +49,7 @@ export async function PUT(
     if (typeof logoEmpresa === 'string') update.logoEmpresa = logoEmpresa;
 
     const empresa = await User.findByIdAndUpdate(
-      params.id,
+      id,
       update,
       { new: true }
     ).select('-password');
@@ -75,9 +76,10 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const user = verifyAdmin(request);
     if (!user) {
       return NextResponse.json(
@@ -88,7 +90,7 @@ export async function DELETE(
 
     await dbConnect();
     
-    const empresa = await User.findByIdAndDelete(params.id);
+    const empresa = await User.findByIdAndDelete(id);
 
     if (!empresa) {
       return NextResponse.json(

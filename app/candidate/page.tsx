@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 export default function CandidateLanding() {
+  const router = useRouter();
   const [entrevistas, setEntrevistas] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -32,10 +34,20 @@ export default function CandidateLanding() {
     );
   }
 
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout-candidate', { method: 'POST' });
+      router.push('/login');
+    } catch {}
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-6">Oportunidades disponibles</h1>
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-3xl font-bold text-gray-900">Oportunidades disponibles</h1>
+          <Button variant="outline" onClick={handleLogout}>Cerrar sesión</Button>
+        </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {entrevistas.map((e) => (
             <Card key={e._id} className="hover:shadow-md transition-shadow">

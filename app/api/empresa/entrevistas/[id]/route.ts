@@ -15,9 +15,10 @@ const verifyEmpresa = (request: NextRequest) => {
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const user = verifyEmpresa(request);
     if (!user) {
       return NextResponse.json(
@@ -30,7 +31,7 @@ export async function PUT(
     
     const { titulo, descripcion, preguntas, activa, fechaExpiracion } = await request.json();
     
-    const entrevista = await Interview.findByIdAndUpdate(params.id, {
+    const entrevista = await Interview.findByIdAndUpdate(id, {
       titulo,
       descripcion,
       preguntas,
@@ -60,9 +61,10 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const user = verifyEmpresa(request);
     if (!user) {
       return NextResponse.json(
@@ -73,7 +75,7 @@ export async function DELETE(
 
     await dbConnect();
     
-    const entrevista = await Interview.findByIdAndDelete(params.id);
+    const entrevista = await Interview.findByIdAndDelete(id);
 
     if (!entrevista) {
       return NextResponse.json(
